@@ -8,13 +8,13 @@
         if (res.matched) return res.token;                                     \
     } while (0)
 
-#define LEN(arr) (sizeof(arr) / sizeof(arr[0]))
-
 static char SYMBOL_TABLE[] = {
-    [TOK_NL] = '\n',    [TOK_STAR] = '*',   [TOK_EQ] = '=',
-    [TOK_TICK] = '`',   [TOK_HASH] = '#',   [TOK_BRAK_S] = '[',
-    [TOK_BRAK_E] = ']', [TOK_STRIKE] = '~', [TOK_CARRET] = '>',
-    [TOK_QUOTE] = '"',
+    [TOK_NL] = '\n',       [TOK_STAR] = '*',   [TOK_EQ] = '=',
+    [TOK_TICK] = '`',      [TOK_HASH] = '#',   [TOK_BOPEN] = '[',
+    [TOK_BCLOSE] = ']',    [TOK_STRIKE] = '~', [TOK_CARRET_GT] = '>',
+    [TOK_CARRET_LT] = '<', [TOK_SPACE] = ' ',  [TOK_QUOTE] = '"',
+    [TOK_DASH] = '-',      [TOK_DOT] = '.',    [TOK_COLON] = ':',
+    [TOK_PIPE] = '|',
 
 };
 
@@ -32,11 +32,12 @@ MatchResult tok_consume_match(Tokenizer* tok, TokenType type)
         if (NOT(res.matched))
         {
             res.matched = true;
-            res.token = (Token){.type = type, .start_pos = tok->pos};
+            res.token_pos =
+                (TokenPosition){.token = {.type = type}, .start_pos = tok->pos};
         }
 
-        res.token.repeat_count++;
-        res.token.len++;
+        res.token_pos.token.count++;
+        res.token_pos.len++;
         tok->pos++;
     }
 
@@ -71,69 +72,105 @@ bool tok_peek(Tokenizer* tok, str matchList)
     return str_matches_any(tok->text.chars[tok->pos], matchList);
 }
 
+/*
+ * Peeks the current char without changing the tokenizers position
+ */
 bool tok_peekc(Tokenizer* tok, char c)
 {
     if (tok->pos >= tok->text.len) return false;
     return tok->text.chars[tok->pos] == c;
 }
 
-/*
- * LOOKUP -> mapping
- *  => I can even iterate through that table then!
- * [TOK_TYPE] = {'*', 2}
- *    check via -> peek 2
- */
-
-static ColorType TOKEN_TABLE[] = {
-    [TOK_NL] = {.sym = '\n', .count = 1},
-    [TOK_STAR] = {.sym = '*', .count = 1},
-    [TOK_STAR] = {.sym = '*', .count = 2},
-};
-
-Token tok_next(Tokenizer* tok)
+bool tok_isnum(Tokenizer* tok)
 {
-    if (tok->pos >= tok->text.len) return (Token){.type = TOK_EOF};
+    if (tok->pos >= tok->text.len) return false;
 
-    _sc_(tok_consume_match(tok, TOK_NL));
-    _sc_(tok_consume_match(tok, TOK_HASH));
-    _sc_(tok_consume_match(tok, TOK_TICK));
-    _sc_(tok_consume_match(tok, TOK_STAR));
-    _sc_(tok_consume_match(tok, TOK_EQ));
-    _sc_(tok_consume_match(tok, TOK_BRAK_S));
-    _sc_(tok_consume_match(tok, TOK_BRAK_E));
-    _sc_(tok_consume_match(tok, TOK_STRIKE));
-    _sc_(tok_consume_match(tok, TOK_CARRET));
-    _sc_(tok_consume_match(tok, TOK_QUOTE));
+    char cur = tok->text.chars[tok->pos];
+    return cur >= '0' && cur <= '9';
+}
 
-    Token t = {.type = TOK_TEXT, .start_pos = tok->pos};
+TokenType determine_tok_after(int num, Tokenizer* tok)
+{
+    int tokenPos = tok->pos + num;
+    if (tokenPos >= tok->text.len) return TOK_NONE;
+
+    char cur = tok->text.chars[tokenPos];
+    for (int i = 0; i < LEN(SYMBOL_TABLE); i++)
+    {
+        if (cur == SYMBOL_TABLE[i]) return (TokenType)i;
+    }
+
+    return TOK_NONE;
+}
+
+TokenPosition tok_next(Tokenizer* tok)
+{
+    if (tok->pos >= tok->text.len)
+        return (TokenPosition){.token = {.type = TOK_EOF},
+                               .start_pos = tok->pos};
+
+    TokenType specialType = determine_tok_after(0, tok);
+
+    if (specialType > TOK_NONE)
+    {
+        TokenPosition tpos = {.token = {.type = specialType},
+                              .start_pos = tok->pos};
+
+        while (tok_peekc(tok, SYMBOL_TABLE[specialType]))
+        {
+            int consumed = tok_consume(tok, 1);
+            tpos.len += consumed;
+            tpos.token.count += consumed;
+        }
+
+        return tpos;
+    }
+
+    if (tok_isnum(tok))
+    {
+        TokenPosition tpos = {.token = {.type = TOK_NUM},
+                              .start_pos = tok->pos};
+
+        while (tok_isnum(tok))
+        {
+            int consumed = tok_consume(tok, 1);
+            tpos.len += consumed;
+            tpos.token.count += consumed;
+        }
+
+        return tpos;
+    }
+
+    TokenPosition tpos = {.token = {.type = TOK_TEXT}, .start_pos = tok->pos};
 
     do
     {
         int actual = tok_consume(tok, 1);
-        t.len += actual;
+        tpos.len += actual;
+        // we're counting the chars in the text also
+        tpos.token.count += actual;
 
         // reached text end
-        if (NOT(actual)) return t;
+        if (NOT(actual)) return tpos;
 
-        // within a color && found the same token again
-        if (tok->color_type > TOK_SPACE &&
-            tok_peekc(tok, SYMBOL_TABLE[tok->color_type]))
+        // check for tokens that end a text
+        // everything < space doesn't count as text end!
+        // DECISION: this is only on symbol bases, more correct would probably
+        // be based on trigger token basis, which would be a bit harder to do
+        //   => YAGNI for now
+        for (int i = TOK_SPACE; i < LEN(SYMBOL_TABLE); i++)
         {
-            return t;
-        }
-        else
-        {
-            for (int i = TOK_SPACE + 1; i < LEN(SYMBOL_TABLE); i++)
+            // STFO: this goes through the whole table?
+            // -> Is this good?
+            // => Also peek checks multiple things etc
+            if (tok_peekc(tok, SYMBOL_TABLE[i]))
             {
-                // STFO: this goes through the whole table?
-                // -> Is this good?
-                // => Also peek checks multiple things etc
-                if (tok_peekc(tok, SYMBOL_TABLE[i])) return t;
+                return tpos;
             }
         }
 
         // checking for end token
-    } while (NOT(tok_peek(tok, str_static("\n"))));
+    } while (NOT(tok_peekc(tok, TOK_NL)));
 
-    return t;
+    return tpos;
 }

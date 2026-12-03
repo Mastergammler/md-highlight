@@ -1,5 +1,6 @@
 main = mdhigh
 mgsrc = $$MGLIBC_STRINGS
+lib = mdhl
 # tcc doesn't have debug info ...
 toolchain = clang 
 #tcc
@@ -11,6 +12,9 @@ rule cc
 
 rule link
     command = $toolchain -o $out $in $ldflags
+
+rule lib
+    command = $toolchain -O3 -shared -fPIC -o $out $in $includes
 
 cflags = -g
 ldflags = -lm
@@ -28,3 +32,7 @@ build $outdir/$main.o: cc $srcdir/main.c
     includes = -I$mgsrc
 
 build $outdir/$main: link $outdir/$main.o $outdir/libs.o
+
+build $outdir/$lib.so: lib $srcdir/lib/compile.c
+    includes = -I$mgsrc
+

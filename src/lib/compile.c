@@ -1,0 +1,7 @@
+#include <alloc/compile.c>
+#include <misc/compile.c>
+#include <string/compile.c>
+
+#include "lib.c"
+#include "sectionizer.c"
+#include "tokenizer.c"

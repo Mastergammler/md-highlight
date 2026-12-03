@@ -8,7 +8,7 @@ bool matches(Token hlToken, Token cur)
 
 bool other_than(Token hlToken, Token cur)
 {
-    return NOT(matches(hlToken, cur));
+    return !(matches(hlToken, cur));
 }
 
 void sec_count_tokens(Sectionizer* sec)
@@ -45,7 +45,7 @@ Sectionizer sec_init()
     return (Sectionizer){.line_no = 1, .col = 1};
 }
 
-void set_section_start(Sectionizer* sec, ColorSection* col)
+void set_section_start(Sectionizer* sec, ColorRegion* col)
 {
     TokenPosition tpos = sec->tokens[sec->pos_idx];
     col->start_line = sec->line_no;
@@ -58,7 +58,7 @@ void set_section_start(Sectionizer* sec, ColorSection* col)
                    fmt_n(sec->pos_idx), fmt_n(sec->token_count));
 }
 
-void set_section_end(Sectionizer* sec, ColorSection* col)
+void set_section_end(Sectionizer* sec, ColorRegion* col)
 {
     // TODO: ASSERT this
     if (sec->pos_idx >= sec->token_count) return;
@@ -134,9 +134,9 @@ HighlightSection process_highlight(Sectionizer* sec, Highlight hl)
     Token term = hl.pattern[hl.term_idx];
 
     HighlightSection section = {.hl = hl, .type = SEC_HIGHLIGHT};
-    section.trigger.styling = hl.start;
-    section.text.styling = hl.text;
-    section.terminator.styling = hl.term;
+    section.trigger.style_id = hl.start;
+    section.text.style_id = hl.text;
+    section.terminator.style_id = hl.term;
 
     set_section_start(sec, &section.trigger);
     curT = sec_consume_token(sec);
@@ -145,7 +145,10 @@ HighlightSection process_highlight(Sectionizer* sec, Highlight hl)
     set_section_start(sec, &section.text);
     while (true)
     {
-        if (matches(term, curT.token) ||
+        // HACK: Currently we don't handle token end properly, which leads
+        //  to a endless loop, because the terminator is never found
+        if (matches(term, curT.token) || matches(FILE_END_TOKEN, curT.token) ||
+            //(matches(NL_ENDING, curT.token)))
             (hl.eol_termination && matches(NL_ENDING, curT.token)))
             break;
 

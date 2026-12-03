@@ -55,16 +55,16 @@ void debug_print_section(str content, HighlightSection cur)
                            cur.terminator.start_pos + cur.terminator.len),
                    '\n', NL);
 
-    str_printc("\n% (%:% - %:%) '%'", fmt_n(cur.trigger.styling),
+    str_printc("\n% (%:% - %:%) '%'", fmt_n(cur.trigger.style_id),
                fmt_n(cur.trigger.start_line), fmt_n(cur.trigger.start_col),
                fmt_n(cur.trigger.end_line), fmt_n(cur.trigger.end_col),
                fmt_s(trigText));
 
-    str_printc(">> | % (%:% - %:%) '%'", fmt_n(cur.text.styling),
+    str_printc(">> | % (%:% - %:%) '%'", fmt_n(cur.text.style_id),
                fmt_n(cur.text.start_line), fmt_n(cur.text.start_col),
                fmt_n(cur.text.end_line), fmt_n(cur.text.end_col),
                fmt_s(textText));
-    str_printc(">> | % (%:% - %:%) '%'", fmt_n(cur.terminator.styling),
+    str_printc(">> | % (%:% - %:%) '%'", fmt_n(cur.terminator.style_id),
                fmt_n(cur.terminator.start_line),
                fmt_n(cur.terminator.start_col), fmt_n(cur.terminator.end_line),
                fmt_n(cur.terminator.end_col), fmt_s(termText));

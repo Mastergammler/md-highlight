@@ -14,12 +14,40 @@ ProgramArgs read_args(int argc, char** argv)
     return args;
 }
 
-// STFO: Can i just color the symbols with the bg color or something to hide
-//  them, without actually having to remove them?
+/* testing non mglibc environment */
 int main(int argc, char** argv)
 {
+    //   init(32);
+
+    // init_program(64 * 4048);
+    // ansi_init_color_table();
+    ProgramArgs args = read_args(argc, argv);
+
+    if (NOT(args.valid))
+    {
+        str_printc("Usage: <md-file>");
+        return -1;
+    }
+
+    str content = file_read_all(args.source_file);
+    RegionList list = parse_md_highlights(content.chars, content.len);
+
+    for (int i = 0; i < list.count; i++)
+    {
+        str_printc("Section: %:% - %\n", fmt_n(list.sections[i].start_line),
+                   fmt_n(list.sections[i].start_col),
+                   fmt_n(list.sections[i].style_id));
+    }
+
+    return 0;
+}
+
+// STFO: Can i just color the symbols with the bg color or something to hide
+//  them, without actually having to remove them?
+int main2(int argc, char** argv)
+{
     init_program(64 * 4048);
-    init_color_table();
+    ansi_init_color_table();
     ProgramArgs args = read_args(argc, argv);
 
     if (NOT(args.valid))
@@ -32,10 +60,12 @@ int main(int argc, char** argv)
 
     Timer timer = {};
     timer_start(&timer);
-
-    Tokenizer tok = tok_init(content);
-    Sectionizer sec = sec_init();
     StrBuilder strb = strb_init();
+
+    init(0);
+    RegionList list = parse_md_highlights(content.chars, content.len);
+    /*Tokenizer tok = tok_init(content);
+    Sectionizer sec = sec_init();
 
     // collect tokens
     TokenPosition curTpos = {};
@@ -70,9 +100,15 @@ int main(int argc, char** argv)
     {
         HighlightSection cur = secArr[i];
         // debug_print_section(content, cur);
-        ansi_colorize(content, cur, &strb);
+        ansi_colorize_section(content, cur, &strb);
+    }*/
+
+    for (int i = 0; i < list.count; i++)
+    {
+        ansi_colorize_region(content, list.sections[i], &strb);
     }
 
+    float tokenizingTime = -1;
     float sectionizingTime = timer_elapsed_ms(&timer);
     float parsingTime = timer_ms_since_start(&timer);
 
@@ -90,8 +126,8 @@ int main(int argc, char** argv)
                 * and for the last line, this would be the line after
                 * EOF, which we substract here
                 */
-               fmt_n(sec.line_no - 1), fmt_n(sec.token_count),
-               fmt_n(sec.token_count * sizeof(TokenPosition) / 1024));
+               fmt_n(list.line_count), fmt_n(list.token_count),
+               fmt_n(list.token_count * sizeof(TokenPosition) / 1024));
 
     return 0;
 }

@@ -3,7 +3,7 @@
 StringMemory* StrMem;
 Program Prog;
 
-void init_program(uint64_t memory)
+void init_program(uint64_t memory, uint64_t libMemory)
 {
     MglibcAllocCtx = &Prog.mem_ctx;
     Prog.mem_ctx = ctx_init_default(&Prog.mem);
@@ -19,10 +19,16 @@ void init_program(uint64_t memory)
     define_pool(POOL_PRINT, 4 * 4096, .is_print = true);
     str_pool_finalize(Prog.mem_ctx);
 
+    // strongly defined memory for the lib, for testing purposes
+    Prog.lib_mem.capacity = libMemory;
+    Prog.lib_mem.memory = arena_use(&Prog.mem, libMemory);
+
+    // rest of the memory get's the program
     Prog.dyn_mem.capacity = Prog.mem.capacity - Prog.mem.cursor;
     Prog.dyn_mem.memory = arena_use(&Prog.mem, Prog.dyn_mem.capacity);
 
-    // we just need the general prog memory for the start
-    // -> Then we just use the dynamic portion of it
-    Prog.mem_ctx = ctx_init_default(&Prog.dyn_mem);
+    // NOTE: We're setting the default mem context to the lib memory,
+    // because we want to test the lib
+    // We need to change this after the lib method calls finished!
+    Prog.mem_ctx = ctx_init_default(&Prog.lib_mem);
 }

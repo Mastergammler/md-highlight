@@ -18,9 +18,9 @@
     - [x] Map color regions
     - [x] Apply during file change
     - [x] Disable treesitter
-- [ ] Cross platform
-    - [ ] Built on mac
-    - [ ] Check integration on mac
+- [x] Cross platform
+    - [x] Built on mac
+    - [x] Check integration on mac
 - [x] Fixing
     - [x] Don't use pre processor directives in `lib.h`
     - [x] EOF needs to stop teh while loops

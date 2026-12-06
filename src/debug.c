@@ -44,29 +44,34 @@ static str NL = {.len = LITLEN(NL_LIT),
 
 void debug_print_section(str content, HighlightSection cur)
 {
-    str trigText = str_replch(str_sub(content, cur.trigger.start_pos,
-                                      cur.trigger.start_pos + cur.trigger.len),
-                              '\n', NL);
-    str textText = str_replch(
-        str_sub(content, cur.text.start_pos, cur.text.start_pos + cur.text.len),
+    str trigText = str_replch(
+        str_sub(content, cur.trigger.file_pos.start_pos,
+                cur.trigger.file_pos.start_pos + cur.trigger.file_pos.len),
         '\n', NL);
+    str textText =
+        str_replch(str_sub(content, cur.text.file_pos.start_pos,
+                           cur.text.file_pos.start_pos + cur.text.file_pos.len),
+                   '\n', NL);
     str termText =
-        str_replch(str_sub(content, cur.terminator.start_pos,
-                           cur.terminator.start_pos + cur.terminator.len),
+        str_replch(str_sub(content, cur.terminator.file_pos.start_pos,
+                           cur.terminator.file_pos.start_pos +
+                               cur.terminator.file_pos.len),
                    '\n', NL);
 
-    str_printc("\n% (%:% - %:%) '%'", fmt_n(cur.trigger.style_id),
-               fmt_n(cur.trigger.start_line), fmt_n(cur.trigger.start_col),
-               fmt_n(cur.trigger.end_line), fmt_n(cur.trigger.end_col),
+    str_printc("\n% (%:% - %:%) '%'", fmt_n(cur.trigger.loc.style_id),
+               fmt_n(cur.trigger.loc.start_line),
+               fmt_n(cur.trigger.loc.start_col),
+               fmt_n(cur.trigger.loc.end_line), fmt_n(cur.trigger.loc.end_col),
                fmt_s(trigText));
 
-    str_printc(">> | % (%:% - %:%) '%'", fmt_n(cur.text.style_id),
-               fmt_n(cur.text.start_line), fmt_n(cur.text.start_col),
-               fmt_n(cur.text.end_line), fmt_n(cur.text.end_col),
+    str_printc(">> | % (%:% - %:%) '%'", fmt_n(cur.text.loc.style_id),
+               fmt_n(cur.text.loc.start_line), fmt_n(cur.text.loc.start_col),
+               fmt_n(cur.text.loc.end_line), fmt_n(cur.text.loc.end_col),
                fmt_s(textText));
-    str_printc(">> | % (%:% - %:%) '%'", fmt_n(cur.terminator.style_id),
-               fmt_n(cur.terminator.start_line),
-               fmt_n(cur.terminator.start_col), fmt_n(cur.terminator.end_line),
-               fmt_n(cur.terminator.end_col), fmt_s(termText));
+    str_printc(">> | % (%:% - %:%) '%'", fmt_n(cur.terminator.loc.style_id),
+               fmt_n(cur.terminator.loc.start_line),
+               fmt_n(cur.terminator.loc.start_col),
+               fmt_n(cur.terminator.loc.end_line),
+               fmt_n(cur.terminator.loc.end_col), fmt_s(termText));
     str_pool_reset((StrPoolOptions){.pool_idx = POOL_DEFAULT});
 }

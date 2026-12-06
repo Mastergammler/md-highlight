@@ -14,10 +14,12 @@ rule link
     command = $toolchain -o $out $in $ldflags
 
 rule lib
-    command = $toolchain -O3 -shared -fPIC -o $out $in $includes
+    command = $toolchain $libflags -O3 -shared -fPIC -o $out $in $includes
+    depfile = $out.d
 
 rule lib-mac
-    command = $toolchain -O3 -dynamiclib -fPIC -o $out $in $includes
+    command = $toolchain $libflags -O3 -dynamiclib -fPIC -o $out $in $includes
+    depfile = $out.d
 
 cflags = -g
 ldflags = -lm
@@ -25,6 +27,8 @@ includes =
 
 outdir = .build
 srcdir = src
+
+libflags = -DDEBUG=false -DPROFILE=false -DTEST_LIB_ENV=false
 
 ###  EXT  ###
 build $outdir/libs.o: cc $srcdir/compile_libs.c

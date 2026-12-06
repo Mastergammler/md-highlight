@@ -10,5 +10,6 @@
 - [ ] Introduce `[T1,T2] [*] [\n]` patterns
 - [ ] Adding SOL handling (only match on start of line / space before only)
 
+- [ ] Fixing eol token, creating a invalid highlight
 
 

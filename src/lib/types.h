@@ -26,7 +26,9 @@ typedef enum
     TOK_TICK,
     TOK_COLON,
     TOK_PIPE,
-    TOK_NUM
+    TOK_NUM,
+    TOK_count
+
 } TokenType;
 
 typedef struct

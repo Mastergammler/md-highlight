@@ -52,28 +52,76 @@ typedef enum
 
 typedef struct
 {
-    int start_line;
-    int start_col;
-    int end_line;
-    int end_col;
-    int style_flags;
-    HlStyleType style_id;
+    uint16_t start_line;
+    uint16_t start_col;
+    uint16_t end_line;
+    uint16_t end_col;
 
-    // TODO: move somewhere, because not used for nvim?
-    //  -> This is extra / outside information
-    /* pos in text file from token */
+    uint8_t style_flags;
+    uint8_t style_id;
+} HighlightLoc;
+
+typedef struct
+{
     int start_pos;
     int len;
+} FilePosition;
+
+/*
+ * NOTE: Memory optimization:
+ * We limit all types to 16bit types, to save half the memory
+ * Because then need to allocate less
+ * But this also means, we can not have files > 65536 lines
+ * and lines > 65536 - this would overflow, but this is a
+ * unreasonable limit anyway
+ * The highlighting would fail way earlier, because we would need much more
+ * memory to allocate all these lines anyway, we just need to be aware,
+ * that this is a know limitation
+ *
+ * For styles and flags we limit to 8 byte => 256 style types is plenty
+ * -> And we currently only have 2 flags, while 8 are available
+ */
+typedef struct
+{
+    HighlightLoc loc;
+    FilePosition file_pos;
 
 } ColorRegion;
 
 typedef struct
 {
-    ColorRegion* sections;
+    int text;
+    int avail;
+    int tokens_actual;
+    int tokens_req;
+    int regions;
+
+} MemProfile;
+
+typedef struct
+{
+    // NOTE: we only ever use one of this two, the other is optional
+    //  -> So it might make sense to check the pointer?
+    //  => Because we can not create two different arrays!
+    ColorRegion* regions;
+    HighlightLoc* locations;
+
+    /* count for locations and positions, which are bascially
+     * a split struct, but synchronized indexes */
     int count;
+
     int token_count;
     int line_count;
+
+    MemProfile mem;
 } RegionList;
+
+typedef struct
+{
+    /* will include the FilePos struct in the result object, which will be
+     * empty if not set! -> For debugging / ansi needs only */
+    bool include_file_pos;
+} ParserOpt;
 
 /********************* INTERFACE ****************************/
 
@@ -82,4 +130,4 @@ typedef struct
  * => At least one page
  */
 void init(int pageCount);
-RegionList parse_md_highlights(const char* text, size_t len);
+RegionList parse_md_highlights(const char* text, size_t len, ParserOpt opt);

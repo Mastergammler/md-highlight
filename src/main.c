@@ -2,6 +2,16 @@
 
 str COLOR_TABLE[HL_count];
 
+// NOTE: Negative values lead to problems!
+static TokenType TEST_TABLE[255] = {
+    ['\n'] = TOK_NL,       ['*'] = TOK_STAR,   ['='] = TOK_EQ,
+    ['`'] = TOK_TICK,      ['#'] = TOK_HASH,   ['['] = TOK_BOPEN,
+    [']'] = TOK_BCLOSE,    ['~'] = TOK_STRIKE, ['>'] = TOK_CARRET_GT,
+    ['<'] = TOK_CARRET_LT, [' '] = TOK_SPACE,  ['"'] = TOK_QUOTE,
+    ['-'] = TOK_DASH,      ['.'] = TOK_DOT,    [':'] = TOK_COLON,
+    ['|'] = TOK_PIPE,
+};
+
 ProgramArgs read_args(int argc, char** argv)
 {
     ProgramArgs args = {};
@@ -15,14 +25,11 @@ ProgramArgs read_args(int argc, char** argv)
 }
 
 /* testing non mglibc environment */
-int main(int argc, char** argv)
+int main_runlib(int argc, char** argv)
 {
-    //   init(32);
+    init(6);
 
-    // init_program(64 * 4048);
-    // ansi_init_color_table();
     ProgramArgs args = read_args(argc, argv);
-
     if (NOT(args.valid))
     {
         str_printc("Usage: <md-file>");
@@ -30,13 +37,22 @@ int main(int argc, char** argv)
     }
 
     str content = file_read_all(args.source_file);
-    RegionList list = parse_md_highlights(content.chars, content.len);
 
+    if (PROFILE)
+        str_printc("File: % (% B)", fmt_s(args.source_file),
+                   fmt_n(content.len));
+
+    RegionList list =
+        parse_md_highlights(content.chars, content.len, (ParserOpt){});
+
+    str_printc("Got % sections", fmt_n(list.count));
     for (int i = 0; i < list.count; i++)
     {
-        str_printc("Section: %:% - %\n", fmt_n(list.sections[i].start_line),
-                   fmt_n(list.sections[i].start_col),
-                   fmt_n(list.sections[i].style_id));
+        str_printc("Section: [%] %:% - %:%", fmt_n(list.locations[i].style_id),
+                   fmt_n(list.locations[i].start_line),
+                   fmt_n(list.locations[i].start_col),
+                   fmt_n(list.locations[i].end_line),
+                   fmt_n(list.locations[i].end_col));
     }
 
     return 0;
@@ -44,9 +60,9 @@ int main(int argc, char** argv)
 
 // STFO: Can i just color the symbols with the bg color or something to hide
 //  them, without actually having to remove them?
-int main2(int argc, char** argv)
+int main_ansi(int argc, char** argv)
 {
-    init_program(64 * 4048);
+    init_program(64 * 4048, 6 * 4048);
     ansi_init_color_table();
     ProgramArgs args = read_args(argc, argv);
 
@@ -62,50 +78,14 @@ int main2(int argc, char** argv)
     timer_start(&timer);
     StrBuilder strb = strb_init();
 
-    init(0);
-    RegionList list = parse_md_highlights(content.chars, content.len);
-    /*Tokenizer tok = tok_init(content);
-    Sectionizer sec = sec_init();
+    RegionList list = parse_md_highlights(
+        content.chars, content.len, (ParserOpt){.include_file_pos = true});
 
-    // collect tokens
-    TokenPosition curTpos = {};
-
-    while (curTpos.token.type != TOK_EOF)
-    {
-        curTpos = tok_next(&tok);
-        debug_print_token(&tok, curTpos);
-        int err = arr_append(sec.tokens, curTpos);
-    }
-    sec.token_count = arr_len(sec.tokens);
-    float tokenizingTime = timer_elapsed_ms(&timer);
-
-    HighlightSection* secArr = NULL;
-
-    SectionResult sRes = {};
-    while (NOT(sRes.eof))
-    {
-        sRes = sec_next(&sec);
-        if (sRes.count == 1)
-        {
-            arr_append(secArr, sRes.sections[0]);
-        }
-        else if (sRes.count == 2)
-        {
-            arr_append(secArr, sRes.sections[0]);
-            arr_append(secArr, sRes.sections[1]);
-        }
-    }
-
-    for (int i = 0; i < arr_len(secArr); i++)
-    {
-        HighlightSection cur = secArr[i];
-        // debug_print_section(content, cur);
-        ansi_colorize_section(content, cur, &strb);
-    }*/
-
+    // changing allocator to dyn memory, instead of lib one
+    Prog.mem_ctx = ctx_init_default(&Prog.dyn_mem);
     for (int i = 0; i < list.count; i++)
     {
-        ansi_colorize_region(content, list.sections[i], &strb);
+        ansi_colorize_region(content, list.regions[i], &strb);
     }
 
     float tokenizingTime = -1;
@@ -127,9 +107,17 @@ int main2(int argc, char** argv)
                 * EOF, which we substract here
                 */
                fmt_n(list.line_count), fmt_n(list.token_count),
-               fmt_n(list.token_count * sizeof(TokenPosition) / 1024));
+               fmt_n(list.token_count * sizeof(Token) / 1024));
 
     return 0;
+}
+
+int main(int argc, char** argv)
+{
+    if (TEST_LIB_ENV)
+        return main_runlib(argc, argv);
+    else
+        return main_ansi(argc, argv);
 }
 
 // FIXME: CRASH - when the text contains a % it tries to find a formatter

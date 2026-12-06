@@ -28,9 +28,12 @@ str file_read_all(str path)
         return (str){};
     }
 
-    // StrPoolOptions opt = {.pool_idx = POOL_DISPLAY};
-    //  TEST: testing lib a lone
-    StrPoolOptions opt = {.pool_idx = POOL_DEFAULT};
+    StrPoolOptions opt;
+    if (TEST_LIB_ENV)
+        opt = (StrPoolOptions){.pool_idx = POOL_DEFAULT};
+    else
+        opt = (StrPoolOptions){.pool_idx = POOL_DISPLAY};
+
     str_pool_reset(opt);
 
     fseek(file, 0, SEEK_END);

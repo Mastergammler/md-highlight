@@ -11,7 +11,6 @@
 #include <string/macros.h>
 #include <string/module.h>
 
-#define DEBUG false
 // sizeof includes null terminator
 #define LITLEN(strLit) ((sizeof strLit) - 1)
 
@@ -28,6 +27,7 @@ typedef struct
     // Timer timer;
     Arena mem;
     Arena dyn_mem;
+    Arena lib_mem;
     AllocContext mem_ctx;
     StringMemory strings;
 
@@ -35,7 +35,7 @@ typedef struct
 
 extern Program Prog;
 
-void init_program(uint64_t memory);
+void init_program(uint64_t memory, uint64_t libMemory);
 
 FsRes file_open(str path);
 str file_read_all(str path);

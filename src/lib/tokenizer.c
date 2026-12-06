@@ -18,6 +18,15 @@ static char SYMBOL_TABLE[] = {
 
 };
 
+static TokenType TOKEN_TABLE[255] = {
+    ['\n'] = TOK_NL,       ['*'] = TOK_STAR,   ['='] = TOK_EQ,
+    ['`'] = TOK_TICK,      ['#'] = TOK_HASH,   ['['] = TOK_BOPEN,
+    [']'] = TOK_BCLOSE,    ['~'] = TOK_STRIKE, ['>'] = TOK_CARRET_GT,
+    ['<'] = TOK_CARRET_LT, [' '] = TOK_SPACE,  ['"'] = TOK_QUOTE,
+    ['-'] = TOK_DASH,      ['.'] = TOK_DOT,    [':'] = TOK_COLON,
+    ['|'] = TOK_PIPE,
+};
+
 Tokenizer tok_init(str content)
 {
     return (Tokenizer){.text = content};
@@ -95,12 +104,14 @@ TokenType determine_tok_after(int num, Tokenizer* tok)
     if (tokenPos >= tok->text.len) return TOK_NONE;
 
     char cur = tok->text.chars[tokenPos];
-    for (int i = 0; i < LEN(SYMBOL_TABLE); i++)
-    {
-        if (cur == SYMBOL_TABLE[i]) return (TokenType)i;
-    }
 
-    return TOK_NONE;
+    // if the symbol doesn't exist, we will just get 0
+    TokenType type = TOKEN_TABLE[cur];
+
+    ASSERT(type >= 0 && type < TOK_count,
+           "Type %i should be in range for char %c", type, cur);
+
+    return type;
 }
 
 TokenPosition tok_next(Tokenizer* tok)
@@ -153,21 +164,8 @@ TokenPosition tok_next(Tokenizer* tok)
         // reached text end
         if (NOT(actual)) return tpos;
 
-        // check for tokens that end a text
-        // everything < space doesn't count as text end!
-        // DECISION: this is only on symbol bases, more correct would probably
-        // be based on trigger token basis, which would be a bit harder to do
-        //   => YAGNI for now
-        for (int i = TOK_SPACE; i < LEN(SYMBOL_TABLE); i++)
-        {
-            // STFO: this goes through the whole table?
-            // -> Is this good?
-            // => Also peek checks multiple things etc
-            if (tok_peekc(tok, SYMBOL_TABLE[i]))
-            {
-                return tpos;
-            }
-        }
+        TokenType tt = determine_tok_after(0, tok);
+        if (tt >= TOK_SPACE) break;
 
         // checking for end token
     } while (NOT(tok_peekc(tok, TOK_NL)));

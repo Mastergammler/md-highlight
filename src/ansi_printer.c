@@ -2,15 +2,15 @@
 
 void ansi_colorize_region(str content, ColorRegion region, StrBuilder* strb)
 {
-    str text =
-        str_sub(content, region.start_pos, region.start_pos + region.len);
-    strb_add(COLOR_TABLE[region.style_id], strb, &Prog.dyn_mem);
+    str text = str_sub(content, region.file_pos.start_pos,
+                       region.file_pos.start_pos + region.file_pos.len);
+    strb_add(COLOR_TABLE[region.loc.style_id], strb, &Prog.dyn_mem);
 
-    if (region.style_flags & STYLE_FULL_WIDTH)
+    if (region.loc.style_flags & STYLE_FULL_WIDTH)
     {
         strb_add(ANSI_FULL_LINE, strb, &Prog.dyn_mem);
     }
-    else if (region.style_flags & STYLE_COL_WIDTH)
+    else if (region.loc.style_flags & STYLE_COL_WIDTH)
     {
         // TODO: get col width value form somewhere
         int colWidth = 80;
@@ -18,9 +18,9 @@ void ansi_colorize_region(str content, ColorRegion region, StrBuilder* strb)
         // -> Reset to erase last columns (at col 80)
         // Reapply styling - this is the ansi workaround
         strb_add(
-            str_formatc(ANSI_EOL, fmt_n(colWidth), fmt_n(region.start_col)),
+            str_formatc(ANSI_EOL, fmt_n(colWidth), fmt_n(region.loc.start_col)),
             strb, &Prog.dyn_mem);
-        strb_add(COLOR_TABLE[region.style_id], strb, &Prog.dyn_mem);
+        strb_add(COLOR_TABLE[region.loc.style_id], strb, &Prog.dyn_mem);
     }
 
     strb_add(text, strb, &Prog.dyn_mem);
@@ -30,11 +30,12 @@ void ansi_colorize_region(str content, ColorRegion region, StrBuilder* strb)
 void ansi_colorize_section(str content, HighlightSection section,
                            StrBuilder* strb)
 {
-    if (section.trigger.len > 0)
+    if (section.trigger.file_pos.len > 0)
     {
         ColorRegion col = section.trigger;
-        str text = str_sub(content, col.start_pos, col.start_pos + col.len);
-        strb_add(COLOR_TABLE[col.style_id], strb, &Prog.dyn_mem);
+        str text = str_sub(content, col.file_pos.start_pos,
+                           col.file_pos.start_pos + col.file_pos.len);
+        strb_add(COLOR_TABLE[col.loc.style_id], strb, &Prog.dyn_mem);
 
         // TODO: one per items, to get the right one!
         if (section.hl.flags & STYLE_FULL_WIDTH)
@@ -45,11 +46,12 @@ void ansi_colorize_section(str content, HighlightSection section,
         strb_add(text, strb, &Prog.dyn_mem);
     }
 
-    if (section.text.len > 0)
+    if (section.text.file_pos.len > 0)
     {
         ColorRegion col = section.text;
-        str text = str_sub(content, col.start_pos, col.start_pos + col.len);
-        strb_add(COLOR_TABLE[col.style_id], strb, &Prog.dyn_mem);
+        str text = str_sub(content, col.file_pos.start_pos,
+                           col.file_pos.start_pos + col.file_pos.len);
+        strb_add(COLOR_TABLE[col.loc.style_id], strb, &Prog.dyn_mem);
 
         // TODO: get col width value form somewhere
         int colWidth = 80;
@@ -59,18 +61,19 @@ void ansi_colorize_section(str content, HighlightSection section,
             // -> Reset to erase last columns (at col 80)
             // Reapply styling - this is the ansi workaround
             strb_add(str_formatc(ANSI_EOL, fmt_n(colWidth),
-                                 fmt_n(section.text.start_col)),
+                                 fmt_n(section.text.loc.start_col)),
                      strb, &Prog.dyn_mem);
-            strb_add(COLOR_TABLE[col.style_id], strb, &Prog.dyn_mem);
+            strb_add(COLOR_TABLE[col.loc.style_id], strb, &Prog.dyn_mem);
         }
 
         strb_add(text, strb, &Prog.dyn_mem);
     }
 
-    if (section.terminator.len > 0)
+    if (section.terminator.file_pos.len > 0)
     {
         ColorRegion col = section.terminator;
-        str text = str_sub(content, col.start_pos, col.start_pos + col.len);
+        str text = str_sub(content, col.file_pos.start_pos,
+                           col.file_pos.start_pos + col.file_pos.len);
 
         // HACK: not the best solution, but for testing now it works
         if (text.len >= 1 && text.chars[0] == '\n')
@@ -79,7 +82,7 @@ void ansi_colorize_section(str content, HighlightSection section,
         }
         else
         {
-            strb_add(COLOR_TABLE[col.style_id], strb, &Prog.dyn_mem);
+            strb_add(COLOR_TABLE[col.loc.style_id], strb, &Prog.dyn_mem);
         }
 
         strb_add(text, strb, &Prog.dyn_mem);

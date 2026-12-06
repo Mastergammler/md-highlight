@@ -3,7 +3,18 @@
 
 #include "types.h"
 
+#ifndef TEST_LIB_ENV
+#define TEST_LIB_ENV false
+#endif
+
+#ifndef DEBUG
 #define DEBUG false
+#endif
+
+#ifndef PROFILE
+#define PROFILE true
+#endif
+
 #define LEN(arr) (sizeof(arr) / sizeof(arr[0]))
 #define NOT(expr) !(expr)
 #define not(expr) !(expr)

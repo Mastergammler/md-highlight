@@ -38,7 +38,7 @@ static void ansi_init_color_table()
     COLOR_TABLE[HL_H5] = str_static("\033[38;5;224m");
     COLOR_TABLE[HL_H3] = str_static("\033[38;5;203m");
     COLOR_TABLE[HL_ZZZ_GRAY] = str_static("\033[38;5;248m");
-    COLOR_TABLE[HL_COMMENT] = str_static("\033[38;5;243m");
+    COLOR_TABLE[HL_COMMENT_BLOCK] = str_static("\033[38;5;243m");
     COLOR_TABLE[HL_CONCLUSION] = str_static("\033[38;5;222;48;5;98m");
     COLOR_TABLE[HL_ZZZ_RED_ON_PINK] = str_static("\033[38;5;196;48;5;98m");
     COLOR_TABLE[HL_H1] = str_static("\033[4;38;5;203;48;5;52m");
@@ -49,4 +49,10 @@ static void ansi_init_color_table()
     COLOR_TABLE[HL_STATEMENT_STRONG] = str_static("\033[1;38;5;219m");
     COLOR_TABLE[HL_BLOCK] = str_static("\033[38;5;222m");
     COLOR_TABLE[HL_PROPERTY] = str_static("\033[0;38;5;147m");
+
+    COLOR_TABLE[HL_COMMENT_TEXT] = str_static("\033[38;5;243m");
+    COLOR_TABLE[HL_QUOTE_BLOCK_HIDE] = str_static("\033[38;5;242;48;5;242m");
+    COLOR_TABLE[HL_QUOTE_BLOCK_TEXT] = str_static("\033[3;38;5;248m");
+    COLOR_TABLE[HL_COLOR_BLOCK_HIDE] = str_static("\033[38;5;068;48;5;068m");
+    COLOR_TABLE[HL_COLOR_BLOCK_TEXT] = str_static("\033[3;38;5;147;48;5;235m");
 }

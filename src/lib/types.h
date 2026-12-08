@@ -26,6 +26,7 @@ typedef enum
     TOK_TICK,
     TOK_COLON,
     TOK_PIPE,
+    TOK_SLASH,
     TOK_NUM,
     TOK_count
 

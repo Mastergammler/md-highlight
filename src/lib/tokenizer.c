@@ -14,7 +14,7 @@ static char SYMBOL_TABLE[] = {
     [TOK_BCLOSE] = ']',    [TOK_STRIKE] = '~', [TOK_CARRET_GT] = '>',
     [TOK_CARRET_LT] = '<', [TOK_SPACE] = ' ',  [TOK_QUOTE] = '"',
     [TOK_DASH] = '-',      [TOK_DOT] = '.',    [TOK_COLON] = ':',
-    [TOK_PIPE] = '|',
+    [TOK_PIPE] = '|',      [TOK_SLASH] = '/',
 
 };
 
@@ -24,7 +24,7 @@ static TokenType TOKEN_TABLE[255] = {
     [']'] = TOK_BCLOSE,    ['~'] = TOK_STRIKE, ['>'] = TOK_CARRET_GT,
     ['<'] = TOK_CARRET_LT, [' '] = TOK_SPACE,  ['"'] = TOK_QUOTE,
     ['-'] = TOK_DASH,      ['.'] = TOK_DOT,    [':'] = TOK_COLON,
-    ['|'] = TOK_PIPE,
+    ['|'] = TOK_PIPE,      ['/'] = TOK_SLASH,
 };
 
 Tokenizer tok_init(str content)

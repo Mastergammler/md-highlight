@@ -8,7 +8,8 @@ run: build
 	#.build/mdhigh testfiles/blocks.md
 	#.build/mdhigh testfiles/links.md
 	#.build/mdhigh testfiles/basic.md
-	.build/mdhigh testfiles/hughe.md
+	#.build/mdhigh testfiles/hughe.md
+	.build/mdhigh testfiles/newquote.md
 	#.build/mdhigh testfiles/bigfile.md
 
 build:

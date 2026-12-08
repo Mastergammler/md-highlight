@@ -1,8 +1,16 @@
 #include "types.h"
 
 const static int COUNT_WILDCARD = -1;
-#define NL_ENDING (Token){.type = TOK_NL, .count = COUNT_WILDCARD}
-#define FILE_END_TOKEN (Token){.type = TOK_EOF, .count = COUNT_WILDCARD}
+#define NL_ENDING                                                              \
+    (Token)                                                                    \
+    {                                                                          \
+        .type = TOK_NL, .count = COUNT_WILDCARD                                \
+    }
+#define FILE_END_TOKEN                                                         \
+    (Token)                                                                    \
+    {                                                                          \
+        .type = TOK_EOF, .count = COUNT_WILDCARD                               \
+    }
 
 static Highlight HIGHLIGHTS[] = {
     {
@@ -263,9 +271,41 @@ static Highlight HIGHLIGHTS[] = {
         .trig_idx = 0,
         .term_idx = 1,
         .start = HL_H3,
-        .text = HL_COMMENT,
+        .text = HL_COMMENT_BLOCK,
         .term = HL_NONE,
     },
+    /* quote block */
+    {
+        .any_text = true,
+        .pattern = {{.type = TOK_SLASH, .count = 1}, NL_ENDING},
+        .trig_idx = 0,
+        .term_idx = 1,
+        .start = HL_QUOTE_BLOCK_HIDE,
+        .text = HL_QUOTE_BLOCK_TEXT,
+        .term = HL_NONE,
+    },
+    /* comment line */
+    {
+        .any_text = true,
+        .pattern = {{.type = TOK_SLASH, .count = 2}, NL_ENDING},
+        .trig_idx = 0,
+        .term_idx = 1,
+        .start = HL_HIDE_STRONG,
+        .text = HL_COMMENT_TEXT,
+        .term = HL_NONE,
+    },
+    /* color block */
+    {
+        .flags = STYLE_FULL_WIDTH,
+        .any_text = true,
+        .pattern = {{.type = TOK_PIPE, .count = 2}, NL_ENDING},
+        .trig_idx = 0,
+        .term_idx = 1,
+        .start = HL_COLOR_BLOCK_HIDE,
+        .text = HL_COLOR_BLOCK_TEXT,
+        .term = HL_NONE,
+    },
+
     {
         .any_text = true,
         .pattern = {{.type = TOK_CARRET_GT, .count = 2}, NL_ENDING},

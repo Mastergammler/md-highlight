@@ -103,9 +103,10 @@ TokenType determine_tok_after(int num, Tokenizer* tok)
     int tokenPos = tok->pos + num;
     if (tokenPos >= tok->text.len) return TOK_NONE;
 
-    char cur = tok->text.chars[tokenPos];
+    unsigned char cur = tok->text.chars[tokenPos];
 
     // if the symbol doesn't exist, we will just get 0
+    // WARN: the char has to be unsigned for this to not fail
     TokenType type = TOKEN_TABLE[cur];
 
     ASSERT(type >= 0 && type < TOK_count,

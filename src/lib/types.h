@@ -20,12 +20,16 @@ typedef enum
     TOK_BOPEN,
     TOK_BCLOSE,
     TOK_STRIKE,
-    TOK_CARRET_GT,
-    TOK_CARRET_LT,
+    TOK_GT,
+    TOK_LT,
     TOK_QUOTE,
     TOK_TICK,
     TOK_COLON,
     TOK_PIPE,
+    TOK_SLASH,
+    TOK_DOLLAR,
+    TOK_AT,
+    TOK_CARRET,
     TOK_NUM,
     TOK_count
 

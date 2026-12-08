@@ -132,6 +132,7 @@ RegionList parse_md_highlights(const char* text, size_t len, ParserOpt opt)
     while (curTpos.token.type != TOK_EOF)
     {
         curTpos = tok_next(&tok);
+
         if (enough_space(*(Arena*)MglibcAllocCtx->alloc, 2 * sizeof(curTpos)))
         {
             int err = arr_append(sec.tokens, curTpos);
@@ -148,8 +149,6 @@ RegionList parse_md_highlights(const char* text, size_t len, ParserOpt opt)
                 arr_append(sec.tokens, curTpos);
             }
         }
-
-        if (result.token_count > 1000000) break;
     }
     sec.token_count = arr_len(sec.tokens);
 

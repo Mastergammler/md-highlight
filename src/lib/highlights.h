@@ -1,8 +1,16 @@
 #include "types.h"
 
 const static int COUNT_WILDCARD = -1;
-#define NL_ENDING (Token){.type = TOK_NL, .count = COUNT_WILDCARD}
-#define FILE_END_TOKEN (Token){.type = TOK_EOF, .count = COUNT_WILDCARD}
+#define NL_ENDING                                                              \
+    (Token)                                                                    \
+    {                                                                          \
+        .type = TOK_NL, .count = COUNT_WILDCARD                                \
+    }
+#define FILE_END_TOKEN                                                         \
+    (Token)                                                                    \
+    {                                                                          \
+        .type = TOK_EOF, .count = COUNT_WILDCARD                               \
+    }
 
 static Highlight HIGHLIGHTS[] = {
     {
@@ -241,7 +249,7 @@ static Highlight HIGHLIGHTS[] = {
     {
         .any_text = false,
         .pattern = {{.type = TOK_DASH, .count = 1},
-                    {.type = TOK_CARRET_GT, .count = 1}},
+                    {.type = TOK_GT, .count = 1}},
         .trig_idx = 0,
         .term_idx = 1,
         .start = HL_ARROW,
@@ -249,8 +257,7 @@ static Highlight HIGHLIGHTS[] = {
     },
     {
         .any_text = false,
-        .pattern = {{.type = TOK_EQ, .count = 1},
-                    {.type = TOK_CARRET_GT, .count = 1}},
+        .pattern = {{.type = TOK_EQ, .count = 1}, {.type = TOK_GT, .count = 1}},
         .trig_idx = 0,
         .term_idx = 1,
         .start = HL_ARROW_BIG,
@@ -259,16 +266,89 @@ static Highlight HIGHLIGHTS[] = {
     /* comment & quote blocks */
     {
         .any_text = true,
-        .pattern = {{.type = TOK_CARRET_GT, .count = 1}, NL_ENDING},
+        .pattern = {{.type = TOK_GT, .count = 1}, NL_ENDING},
         .trig_idx = 0,
         .term_idx = 1,
         .start = HL_H3,
-        .text = HL_COMMENT,
+        .text = HL_COMMENT_BLOCK,
+        .term = HL_NONE,
+    },
+    /* quote block */
+    {
+        .any_text = true,
+        .pattern = {{.type = TOK_SLASH, .count = 1}, NL_ENDING},
+        .trig_idx = 0,
+        .term_idx = 1,
+        .start = HL_QUOTE_BLOCK_HIDE,
+        .text = HL_QUOTE_BLOCK_TEXT,
+        .term = HL_NONE,
+    },
+    /* comment line */
+    {
+        .any_text = true,
+        .pattern = {{.type = TOK_SLASH, .count = 2}, NL_ENDING},
+        .trig_idx = 0,
+        .term_idx = 1,
+        .start = HL_HIDE_STRONG,
+        .text = HL_COMMENT_TEXT,
+        .term = HL_NONE,
+    },
+    /* color block */
+    {
+        .flags = STYLE_FULL_WIDTH,
+        .any_text = true,
+        .pattern = {{.type = TOK_PIPE, .count = 2}, NL_ENDING},
+        .trig_idx = 0,
+        .term_idx = 1,
+        .start = HL_COLOR_BLOCK_BLUE,
+        .text = HL_COLOR_BLOCK_BLUE_TEXT,
         .term = HL_NONE,
     },
     {
+        .flags = STYLE_FULL_WIDTH,
         .any_text = true,
-        .pattern = {{.type = TOK_CARRET_GT, .count = 2}, NL_ENDING},
+        .pattern = {{.type = TOK_TICK, .count = 2}, NL_ENDING},
+        .trig_idx = 0,
+        .term_idx = 1,
+        .start = HL_COLOR_BLOCK_GREEN,
+        .text = HL_COLOR_BLOCK_GREEN_TEXT,
+        .term = HL_NONE,
+    },
+    {
+        .flags = STYLE_FULL_WIDTH,
+        .any_text = true,
+        .pattern = {{.type = TOK_AT, .count = 2}, NL_ENDING},
+        .trig_idx = 0,
+        .term_idx = 1,
+        .start = HL_COLOR_BLOCK_TURKIS,
+        .text = HL_COLOR_BLOCK_TURKIS_TEXT,
+        .term = HL_NONE,
+    },
+    {
+        .flags = STYLE_FULL_WIDTH,
+        .any_text = true,
+        .pattern = {{.type = TOK_DOLLAR, .count = 2}, NL_ENDING},
+        .trig_idx = 0,
+        .term_idx = 1,
+        .start = HL_COLOR_BLOCK_YELLOW,
+        .text = HL_COLOR_BLOCK_YELLOW_TEXT,
+        .term = HL_NONE,
+    },
+    {
+        .flags = STYLE_FULL_WIDTH,
+        .any_text = true,
+        .pattern = {{.type = TOK_CARRET, .count = 2}, NL_ENDING},
+        .trig_idx = 0,
+        .term_idx = 1,
+        .start = HL_COLOR_BLOCK_RED,
+        .text = HL_COLOR_BLOCK_RED_TEXT,
+        .term = HL_NONE,
+    },
+
+    /* line highlight block */
+    {
+        .any_text = true,
+        .pattern = {{.type = TOK_GT, .count = 2}, NL_ENDING},
         .trig_idx = 0,
         .term_idx = 1,
         .flags = STYLE_COL_WIDTH,
@@ -281,8 +361,8 @@ static Highlight HIGHLIGHTS[] = {
         .eol_termination = true,
         .pattern =
             {
-                {.type = TOK_CARRET_LT, .count = 1},
-                {.type = TOK_CARRET_GT, .count = 1},
+                {.type = TOK_LT, .count = 1},
+                {.type = TOK_GT, .count = 1},
 
             },
         .trig_idx = 0,
@@ -297,8 +377,8 @@ static Highlight HIGHLIGHTS[] = {
         .eol_termination = true,
         .pattern =
             {
-                {.type = TOK_CARRET_LT, .count = 2},
-                {.type = TOK_CARRET_GT, .count = 2},
+                {.type = TOK_LT, .count = 2},
+                {.type = TOK_GT, .count = 2},
 
             },
         .trig_idx = 0,

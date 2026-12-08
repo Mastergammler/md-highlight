@@ -9,22 +9,23 @@
     } while (0)
 
 static char SYMBOL_TABLE[] = {
-    [TOK_NL] = '\n',       [TOK_STAR] = '*',   [TOK_EQ] = '=',
-    [TOK_TICK] = '`',      [TOK_HASH] = '#',   [TOK_BOPEN] = '[',
-    [TOK_BCLOSE] = ']',    [TOK_STRIKE] = '~', [TOK_CARRET_GT] = '>',
-    [TOK_CARRET_LT] = '<', [TOK_SPACE] = ' ',  [TOK_QUOTE] = '"',
-    [TOK_DASH] = '-',      [TOK_DOT] = '.',    [TOK_COLON] = ':',
-    [TOK_PIPE] = '|',
-
+    [TOK_NL] = '\n',    [TOK_STAR] = '*',   [TOK_EQ] = '=',
+    [TOK_TICK] = '`',   [TOK_HASH] = '#',   [TOK_BOPEN] = '[',
+    [TOK_BCLOSE] = ']', [TOK_STRIKE] = '~', [TOK_GT] = '>',
+    [TOK_LT] = '<',     [TOK_SPACE] = ' ',  [TOK_QUOTE] = '"',
+    [TOK_DASH] = '-',   [TOK_DOT] = '.',    [TOK_COLON] = ':',
+    [TOK_PIPE] = '|',   [TOK_SLASH] = '/',  [TOK_DOLLAR] = '$',
+    [TOK_AT] = '@',     [TOK_CARRET] = '^',
 };
 
 static TokenType TOKEN_TABLE[255] = {
-    ['\n'] = TOK_NL,       ['*'] = TOK_STAR,   ['='] = TOK_EQ,
-    ['`'] = TOK_TICK,      ['#'] = TOK_HASH,   ['['] = TOK_BOPEN,
-    [']'] = TOK_BCLOSE,    ['~'] = TOK_STRIKE, ['>'] = TOK_CARRET_GT,
-    ['<'] = TOK_CARRET_LT, [' '] = TOK_SPACE,  ['"'] = TOK_QUOTE,
-    ['-'] = TOK_DASH,      ['.'] = TOK_DOT,    [':'] = TOK_COLON,
-    ['|'] = TOK_PIPE,
+    ['\n'] = TOK_NL,    ['*'] = TOK_STAR,   ['='] = TOK_EQ,
+    ['`'] = TOK_TICK,   ['#'] = TOK_HASH,   ['['] = TOK_BOPEN,
+    [']'] = TOK_BCLOSE, ['~'] = TOK_STRIKE, ['>'] = TOK_GT,
+    ['<'] = TOK_LT,     [' '] = TOK_SPACE,  ['"'] = TOK_QUOTE,
+    ['-'] = TOK_DASH,   ['.'] = TOK_DOT,    [':'] = TOK_COLON,
+    ['|'] = TOK_PIPE,   ['/'] = TOK_SLASH,  ['$'] = TOK_DOLLAR,
+    ['@'] = TOK_AT,     ['^'] = TOK_CARRET,
 };
 
 Tokenizer tok_init(str content)

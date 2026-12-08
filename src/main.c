@@ -6,8 +6,8 @@ str COLOR_TABLE[HL_count];
 static TokenType TEST_TABLE[255] = {
     ['\n'] = TOK_NL,       ['*'] = TOK_STAR,   ['='] = TOK_EQ,
     ['`'] = TOK_TICK,      ['#'] = TOK_HASH,   ['['] = TOK_BOPEN,
-    [']'] = TOK_BCLOSE,    ['~'] = TOK_STRIKE, ['>'] = TOK_CARRET_GT,
-    ['<'] = TOK_CARRET_LT, [' '] = TOK_SPACE,  ['"'] = TOK_QUOTE,
+    [']'] = TOK_BCLOSE,    ['~'] = TOK_STRIKE, ['>'] = TOK_GT,
+    ['<'] = TOK_LT, [' '] = TOK_SPACE,  ['"'] = TOK_QUOTE,
     ['-'] = TOK_DASH,      ['.'] = TOK_DOT,    [':'] = TOK_COLON,
     ['|'] = TOK_PIPE,
 };

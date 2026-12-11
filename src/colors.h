@@ -38,7 +38,7 @@ static void ansi_init_color_table()
     COLOR_TABLE[HL_H5] = str_static("\033[38;5;224m");
     COLOR_TABLE[HL_H3] = str_static("\033[38;5;203m");
     COLOR_TABLE[HL_ZZZ_GRAY] = str_static("\033[38;5;248m");
-    COLOR_TABLE[HL_COMMENT_BLOCK] = str_static("\033[38;5;243m");
+    COLOR_TABLE[HL_COMMENT_BLOCK] = str_static("\033[38;5;138m");
     COLOR_TABLE[HL_CONCLUSION] = str_static("\033[38;5;222;48;5;98m");
     COLOR_TABLE[HL_ZZZ_RED_ON_PINK] = str_static("\033[38;5;196;48;5;98m");
     COLOR_TABLE[HL_H1] = str_static("\033[4;38;5;203;48;5;52m");

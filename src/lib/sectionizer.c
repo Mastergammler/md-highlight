@@ -201,6 +201,7 @@ HighlightSection process_highlight(Sectionizer* sec, Highlight hl)
     HighlightSection section = {.hl = hl, .type = SEC_HIGHLIGHT};
     section.trigger.loc.style_id = hl.start;
     section.text.loc.style_id = hl.text;
+    section.text.loc.style_flags = hl.flags;
     section.terminator.loc.style_id = hl.term;
 
     set_section_start(sec, &section.trigger);

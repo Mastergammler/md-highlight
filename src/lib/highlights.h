@@ -142,6 +142,7 @@ static Highlight HIGHLIGHTS[] = {
         .pattern = {{.type = TOK_HASH, .count = 2}, NL_ENDING},
         .trig_idx = 0,
         .term_idx = 1,
+        .flags = STYLE_COL_WIDTH,
         .start = HL_H2,
         .text = HL_H2,
         .term = HL_NONE,
